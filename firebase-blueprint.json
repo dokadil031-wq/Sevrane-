@@ -1,0 +1,423 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted Super Admin authorization record and 2FA metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "totpEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "totpEnabled", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered customer account profile and preferences (strictly PII isolated to owner and Super Admin).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "preferredCurrency": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP"] },
+        "preferredCountry": { "type": "string", "minLength": 2, "maxLength": 4 },
+        "defaultAddress": { "type": "object" },
+        "deletionRequested": { "type": "boolean" },
+        "deletionRequestedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "preferredCurrency", "preferredCountry", "deletionRequested", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Ultra-luxury fragrance SKU published manually by Super Admin (INR 6,000 - 25,000).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "subtitle": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "concentration": { "type": "string", "enum": ["Extrait de Parfum", "Eau de Parfum", "Attar Oil", "Discovery Coffret"] },
+        "olfactoryFamily": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "notesTop": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "notesHeart": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "notesBase": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2500 },
+        "story": { "type": "string", "maxLength": 3000 },
+        "variants": { "type": "array" },
+        "basePriceInr": { "type": "number" },
+        "images": { "type": "array" },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "limitedEdition": { "type": "boolean" },
+        "seoTitle": { "type": "string", "maxLength": 120 },
+        "seoDescription": { "type": "string", "maxLength": 300 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "name", "subtitle", "categoryId", "categoryName", "concentration", "olfactoryFamily", "notesTop", "notesHeart", "notesBase", "description", "variants", "basePriceInr", "images", "published", "featured", "limitedEdition", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Olfactory fragrance collection category.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 400 },
+        "sortOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "description", "sortOrder", "active", "createdAt", "updatedAt"]
+    },
+    "InventoryRecord": {
+      "title": "InventoryRecord",
+      "description": "Variant-level stock and batch tracking.",
+      "type": "object",
+      "properties": {
+        "skuId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "variantLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "stock": { "type": "number" },
+        "reserved": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "batchCode": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["skuId", "productId", "productName", "variantLabel", "stock", "reserved", "lowStockThreshold", "batchCode", "updatedAt"]
+    },
+    "Cart": {
+      "title": "Cart",
+      "description": "Authenticated customer shopping bag.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "items": { "type": "array" },
+        "couponCode": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "items", "updatedAt"]
+    },
+    "Wishlist": {
+      "title": "Wishlist",
+      "description": "Authenticated customer saved fragrance list.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productIds", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer purchase order with immutable item snapshots and separate payment/fulfilment states.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "isGuest": { "type": "boolean" },
+        "items": { "type": "array" },
+        "currency": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP"] },
+        "subtotal": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "shippingAmount": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 40 },
+        "shippingAddress": { "type": "object" },
+        "paymentMethod": { "type": "string", "enum": ["razorpay", "stripe"] },
+        "paymentStatus": { "type": "string", "enum": ["pending_verification", "authorized", "paid", "failed", "refunded", "partially_refunded"] },
+        "fulfilmentStatus": { "type": "string", "enum": ["new", "pending", "processing", "ready_to_ship", "shipped", "out_for_delivery", "completed", "cancelled", "returned"] },
+        "paymentReference": { "type": "string", "maxLength": 160 },
+        "trackingNumber": { "type": "string", "maxLength": 120 },
+        "invoiceNumber": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNumber", "userId", "customerEmail", "customerName", "isGuest", "items", "currency", "subtotal", "taxAmount", "shippingAmount", "discountAmount", "totalAmount", "shippingAddress", "paymentMethod", "paymentStatus", "fulfilmentStatus", "createdAt", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Immutable payment gateway transaction record (admin/server only).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "gateway": { "type": "string", "enum": ["razorpay", "stripe"] },
+        "gatewayOrderId": { "type": "string", "maxLength": 160 },
+        "gatewayPaymentId": { "type": "string", "maxLength": 160 },
+        "idempotencyKey": { "type": "string", "maxLength": 160 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP"] },
+        "status": { "type": "string", "enum": ["created", "verified", "failed", "reconciled", "refunded"] },
+        "signatureVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "userId", "gateway", "idempotencyKey", "amount", "currency", "status", "signatureVerified", "createdAt", "updatedAt"]
+    },
+    "RefundRecord": {
+      "title": "RefundRecord",
+      "description": "Order refund and return reconciliation record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paymentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP"] },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["requested", "approved", "processed", "rejected"] },
+        "gatewayRefundId": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "paymentId", "userId", "amount", "currency", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "ShipmentRecord": {
+      "title": "ShipmentRecord",
+      "description": "Carrier dispatch, customs declaration, and delivery tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "carrier": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "trackingNumber": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "trackingUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["label_created", "ready_to_ship", "in_transit", "out_for_delivery", "delivered", "exception"] },
+        "estimatedDelivery": { "type": "string", "maxLength": 80 },
+        "customsValue": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "userId", "carrier", "trackingNumber", "status", "createdAt", "updatedAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount code managed by Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 3, "maxLength": 40, "pattern": "^[A-Z0-9_\\-]+$" },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed_inr"] },
+        "value": { "type": "number" },
+        "minOrderInr": { "type": "number" },
+        "maxUses": { "type": "number" },
+        "usedCount": { "type": "number" },
+        "active": { "type": "boolean" },
+        "expiresAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "discountType", "value", "minOrderInr", "maxUses", "usedCount", "active", "createdAt", "updatedAt"]
+    },
+    "ContentBlock": {
+      "title": "ContentBlock",
+      "description": "Website CMS editable storefront section.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sectionKey": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "subtitle": { "type": "string", "maxLength": 320 },
+        "body": { "type": "string", "maxLength": 4000 },
+        "ctaLabel": { "type": "string", "maxLength": 60 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sectionKey", "title", "published", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Maison editorial journal essay.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "excerpt": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "body": { "type": "string", "minLength": 20, "maxLength": 10000 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "coverImage": { "type": "string", "maxLength": 500 },
+        "published": { "type": "boolean" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "title", "excerpt", "body", "category", "published", "publishedAt", "updatedAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Consent-verified newsletter subscription record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "consentGiven": { "type": "boolean" },
+        "country": { "type": "string", "maxLength": 4 },
+        "subscribedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "consentGiven", "subscribedAt"]
+    },
+    "CustomerNotification": {
+      "title": "CustomerNotification",
+      "description": "Order, shipping, and refund notification for a specific customer.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["order", "payment", "shipping", "refund", "account"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "read": { "type": "boolean" },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "title", "message", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable Super Admin security and business operation audit log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetCollection": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorEmail", "action", "targetCollection", "targetId", "summary", "createdAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Global commerce, countries, currency rates, shipping zones, tax/VAT, SEO, and backup schedule configuration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "codEnabled": { "type": "boolean" },
+        "currencies": { "type": "object" },
+        "countries": { "type": "array" },
+        "seo": { "type": "object" },
+        "backupSchedule": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "codEnabled", "currencies", "countries", "updatedAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Firebase Storage media library metadata record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "storagePath": { "type": "string", "maxLength": 400 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "sizeBytes": { "type": "number" },
+        "uploadedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "url", "mimeType", "sizeBytes", "uploadedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Super Admin verification and 2FA metadata."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Customer profiles, addresses, and account deletion requests."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Admin-published luxury fragrance catalog."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Fragrance collection categories."
+    },
+    "/inventory/{skuId}": {
+      "schema": { "$ref": "#/entities/InventoryRecord" },
+      "description": "SKU stock and batch inventory."
+    },
+    "/carts/{userId}": {
+      "schema": { "$ref": "#/entities/Cart" },
+      "description": "Customer persisted shopping bag."
+    },
+    "/wishlists/{userId}": {
+      "schema": { "$ref": "#/entities/Wishlist" },
+      "description": "Customer persisted wishlist."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders with snapshot pricing and fulfilment tracking."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Payment gateway transaction records."
+    },
+    "/refunds/{refundId}": {
+      "schema": { "$ref": "#/entities/RefundRecord" },
+      "description": "Refund and return records."
+    },
+    "/shipments/{shipmentId}": {
+      "schema": { "$ref": "#/entities/ShipmentRecord" },
+      "description": "Shipment tracking and customs records."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Promotional discount coupons."
+    },
+    "/content/{contentId}": {
+      "schema": { "$ref": "#/entities/ContentBlock" },
+      "description": "Storefront CMS sections."
+    },
+    "/journal/{journalId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Maison editorial journal articles."
+    },
+    "/newsletter/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Consent-verified newsletter subscribers."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/CustomerNotification" },
+      "description": "Customer account and order notifications."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable Super Admin audit trail."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Global commerce, country zones, taxes, currencies, and backup configuration."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Media library asset index."
+    }
+  }
+}

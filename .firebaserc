@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "gen-lang-client-0360282019",
+    "development": "gen-lang-client-0360282019",
+    "staging": "sevrane-staging-replace-me",
+    "production": "sevrane-production-replace-me"
+  }
+}

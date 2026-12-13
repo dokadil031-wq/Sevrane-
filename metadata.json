@@ -1,0 +1,8 @@
+{
+  "name": "SEVRANE — Haute Parfumerie",
+  "description": "Global ultra-luxury fragrance house e-commerce platform with curated extrait collections, multi-currency international commerce, and Super Admin control centre.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

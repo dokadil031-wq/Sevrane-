@@ -1,0 +1,51 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default-deny all storage paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'dokadil031@gmail.com';
+    }
+
+    function isValidImageUpload() {
+      return request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
+    }
+
+    // Publicly readable product & editorial media; Admin-only write with size/mime restrictions
+    match /products/{productId}/{fileName} {
+      allow read: if true;
+      allow write: if isVerifiedAdmin() && isValidImageUpload();
+    }
+
+    match /media/{assetId}/{fileName} {
+      allow read: if true;
+      allow write: if isVerifiedAdmin() && isValidImageUpload();
+    }
+
+    // Customer-specific private invoice and return documents
+    match /customers/{userId}/invoices/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isVerifiedAdmin());
+      allow write: if isVerifiedAdmin() && request.resource != null && request.resource.size <= 10 * 1024 * 1024;
+    }
+
+    match /customers/{userId}/returns/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isVerifiedAdmin());
+      allow write: if isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true
+        && isValidImageUpload();
+    }
+  }
+}
